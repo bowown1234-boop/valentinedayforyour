@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="th">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Valentine Surprise 💕</title>
+
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Itim&display=swap");
+
+      body {
+        margin: 0;
+        font-family: "Itim", cursive;
+        background: linear-gradient(135deg, #ff4d6d, #ff758f, #ffb3c6);
+        overflow: hidden;
+        color: white;
+      }
+
+      .page {
+        display: none;
+        height: 100vh;
+        width: 100vw;
+        padding: 25px;
+        box-sizing: border-box;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        text-align: center;
+      }
+      .active {
+        display: flex;
+      }
+
+      .card {
+        background: rgba(255, 255, 255, 0.15);
+        backdrop-filter: blur(12px);
+        padding: 25px;
+        border-radius: 25px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        width: 90%;
+        max-width: 360px;
+      }
+
+      button {
+        margin-top: 15px;
+        padding: 12px 25px;
+        border: none;
+        border-radius: 30px;
+        background: white;
+        color: #ff4d6d;
+        font-size: 18px;
+        font-weight: bold;
+        transition: 0.3s;
+      }
+
+      button:active {
+        transform: scale(0.95);
+      }
+      img {
+        max-width: 180px;
+      }
+
+      /* Envelope */
+      .envelope {
+        font-size: 110px;
+        animation: float 2s infinite ease-in-out;
+      }
+      @keyframes float {
+        0% {
+          transform: translateY(0);
+        }
+        50% {
+          transform: translateY(-12px);
+        }
+        100% {
+          transform: translateY(0);
+        }
+      }
+
+      /* Swipe Card */
+      .swipe-container {
+        position: relative;
+        width: 300px;
+        height: 420px;
+      }
+
+      .memory-card {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        border-radius: 25px;
+        background: white;
+        overflow: hidden;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+        transition: transform 0.3s ease;
+      }
+
+      .memory-card img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+
+      /* floating hearts */
+      .floating-heart {
+        position: absolute;
+        font-size: 20px;
+        animation: rise 5s linear infinite;
+      }
+      @keyframes rise {
+        0% {
+          transform: translateY(100vh);
+          opacity: 1;
+        }
+        100% {
+          transform: translateY(-10vh);
+          opacity: 0;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <audio id="bgMusic" loop>
+      <source src="music.mp3" type="audio/mp3" />
+    </audio>
+
+    <!-- PAGE 1 -->
+    <div class="page active" id="page1">
+      <div class="card">
+        <img id="catImg" src="dog.jpg" />
+        <h2>You will be my valentine? 💕</h2>
+        <button id="yesBtn" onclick="yesAnswer()">Yes</button>
+        <button onclick="noAnswer()">No</button>
+      </div>
+    </div>
+
+    <!-- PAGE 2 -->
+    <div class="page" id="page2">
+      <div class="card">
+        <h2>กดค้างไว้ 💗</h2>
+        <div id="holdHeart" style="font-size: 100px">🤍</div>
+      </div>
+    </div>
+
+    <!-- PAGE 3 -->
+    <div class="page" id="page3">
+      <div class="card">
+        <div class="envelope" onclick="openLetter()">💌</div>
+        <div id="letterBox" style="display: none">
+          <p id="typedText"></p>
+          <button onclick="nextPage(4)">ถัดไป</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAGE 4 -->
+    <div class="page" id="page4">
+      <div class="card">
+        <h2>เราคบกันมาแล้ว 💖</h2>
+        <h3 id="timer"></h3>
+        <button onclick="nextPage(5)">ถัดไป</button>
+      </div>
+    </div>
+
+    <!-- PAGE 5 -->
+    <div class="page" id="page5">
+      <h2>ภาพความทรงจำ ปัดดูได้น้าา💕</h2>
+      <div class="swipe-container" id="swipeContainer"></div>
+      <button onclick="nextPage(6)">ถัดไป</button>
+    </div>
+
+    <!-- PAGE 6 -->
+    <div class="page" id="page6">
+      <div class="card">
+        <h2>ขอบคุณที่รักกันถึงเเม้บางครั้งจะไม่เข้าใจกัน 💖</h2>
+        <button onclick="location.reload()">เล่นใหม่</button>
+      </div>
+    </div>
+
+    <script>
+      function nextPage(num) {
+        document
+          .querySelectorAll(".page")
+          .forEach((p) => p.classList.remove("active"));
+        document.getElementById("page" + num).classList.add("active");
+      }
+
+      /* เล่นเพลงทันที */
+      function yesAnswer() {
+        document.getElementById("bgMusic").play();
+        nextPage(2);
+      }
+
+      /* ปุ่ม Yes ใหญ่ขึ้นทุกครั้งที่กด No */
+      let yesSize = 1;
+
+      function noAnswer() {
+        document.getElementById("catImg").src = "sad.jpg";
+
+        yesSize += 0.2;
+        const yesBtn = document.getElementById("yesBtn");
+        yesBtn.style.transform = `scale(${yesSize})`;
+      }
+
+      /* HOLD HEART */
+      let holdTime = 0;
+      let interval;
+      const heart = document.getElementById("holdHeart");
+
+      heart.addEventListener("touchstart", startHold);
+      heart.addEventListener("mousedown", startHold);
+      heart.addEventListener("touchend", resetHold);
+      heart.addEventListener("mouseup", resetHold);
+
+      function startHold() {
+        interval = setInterval(() => {
+          holdTime += 10;
+          heart.textContent = "💖";
+          if (holdTime >= 1000) {
+            clearInterval(interval);
+            nextPage(3);
+          }
+        }, 10);
+      }
+      function resetHold() {
+        clearInterval(interval);
+        holdTime = 0;
+        heart.textContent = "🤍";
+      }
+
+      /* LETTER */
+      const message = `Happy Valentine’s Day 💕
+ขอให้ทุกวันของเรามีกันเเละกันเสมอ 
+ขอให้ความรักของเราเบ่งบานเหมือนกุหลาบ 
+ขอให้รอยยิ้มของพี่สดใสแบบนี้ไปตลอด 
+และถ้าวันไหนที่พี่เหนื่อย 
+ขอให้รู้ไว้ว่ายังมีน้องคอยอยู่ข้าง ๆ เสมอ 🤍🌹`;
+
+      function openLetter() {
+        document.getElementById("letterBox").style.display = "block";
+        let i = 0;
+        document.getElementById("typedText").innerHTML = "";
+        function typing() {
+          if (i < message.length) {
+            document.getElementById("typedText").innerHTML += message.charAt(i);
+            i++;
+            setTimeout(typing, 40);
+          }
+        }
+        typing();
+        createHearts();
+      }
+
+      function createHearts() {
+        setInterval(() => {
+          const heart = document.createElement("div");
+          heart.classList.add("floating-heart");
+          heart.style.left = Math.random() * 100 + "vw";
+          heart.textContent = "💗";
+          document.body.appendChild(heart);
+          setTimeout(() => heart.remove(), 5000);
+        }, 600);
+      }
+
+      /* TIMER */
+      const startDate = new Date("2024-09-26");
+      setInterval(() => {
+        const now = new Date();
+        const diff = now - startDate;
+        const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+        const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+        const mins = Math.floor((diff / (1000 * 60)) % 60);
+        const secs = Math.floor((diff / 1000) % 60);
+        document.getElementById("timer").innerText =
+          `${days} วัน ${hours} ชม. ${mins} นาที ${secs} วินาที`;
+      }, 1000);
+
+      /* SWIPE CARDS */
+      const images = [
+        "pic1.jpg",
+        "pic2.jpg",
+        "pic3.jpg",
+        "pic4.jpg",
+        "pic5.jpg",
+      ];
+      const container = document.getElementById("swipeContainer");
+      let currentIndex = 0;
+
+      function renderCards() {
+        container.innerHTML = "";
+        for (let i = currentIndex; i < images.length; i++) {
+          const card = document.createElement("div");
+          card.className = "memory-card";
+          card.style.zIndex = images.length - i;
+          card.innerHTML = `<img src="${images[i]}">`;
+          if (i === currentIndex) {
+            addSwipe(card);
+          }
+          container.appendChild(card);
+        }
+      }
+
+      function addSwipe(card) {
+        let startX = 0;
+
+        card.addEventListener("touchstart", (e) => {
+          startX = e.touches[0].clientX;
+        });
+        card.addEventListener("touchmove", (e) => {
+          let moveX = e.touches[0].clientX - startX;
+          card.style.transform = `translateX(${moveX}px) rotate(${moveX / 10}deg)`;
+        });
+        card.addEventListener("touchend", (e) => {
+          let moveX = e.changedTouches[0].clientX - startX;
+          if (Math.abs(moveX) > 100) {
+            card.style.transform = `translateX(${moveX > 0 ? 500 : -500}px) rotate(${moveX / 10}deg)`;
+            setTimeout(() => {
+              currentIndex++;
+              if (currentIndex >= images.length) {
+                currentIndex = 0;
+              }
+              renderCards();
+            }, 300);
+          } else {
+            card.style.transform = "";
+          }
+        });
+      }
+
+      renderCards();
+    </script>
+  </body>
+</html>
